@@ -111,6 +111,54 @@ A separate manual Delta SCD2 implementation produced the expected history and de
 
 **Do not run generators inside Lakeflow transformation files.** Those files may be evaluated multiple times during planning. Use distinct input files for new events and avoid resetting streaming checkpoints or running full refreshes without understanding the impact.
 
+## Local Kafka Integration
+
+As an extension of the Databricks IoT Sensor Analytics PoC, a local
+Apache Kafka and Spark Structured Streaming environment was implemented
+using Docker.
+
+### Architecture
+
+Python IoT Producer → Apache Kafka → Spark Structured Streaming → Delta Bronze
+
+### Technology Stack
+
+- Apache Kafka 4.4.0 (KRaft mode)
+- Apache Spark 4.0.5
+- Delta Lake 4.0.0
+- Docker Compose
+- Python with confluent-kafka
+- Spark Structured Streaming
+
+### Implementation
+
+The Python producer generates synthetic IoT sensor events and publishes
+them to the `iot-sensor-events` Kafka topic.
+
+The topic contains three partitions, with `device_id` used as the
+message key to maintain ordering within each sensor's partition.
+
+Spark Structured Streaming consumes Kafka messages, parses JSON
+payloads, and writes the results to a local Delta Lake Bronze layer.
+
+Kafka metadata, including topic, partition, and offset, is retained
+for traceability.
+
+The streaming job uses `availableNow=True` and a persistent checkpoint
+to support incremental processing across executions.
+
+### Validation Results
+
+| Test | Result |
+|------|--------|
+| Kafka producer and consumer communication | Passed |
+| Spark batch read from Kafka | Passed |
+| Kafka to Delta Bronze streaming ingestion | Passed |
+| Initial ingestion | 100 unique events |
+| Incremental ingestion | 200 unique events |
+| Checkpoint reuse | Executed successfully |
+| Total Bronze row-count reconciliation | 200 |
+
 ## Scope and limitations
 
 This is a **functional PoC**, not a production deployment.
