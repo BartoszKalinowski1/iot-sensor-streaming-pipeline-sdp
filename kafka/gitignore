@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+# Local data and checkpoints
+data/
+kafka_backup/
+kafka_backup_stopped/
+# Environment and secrets
+.env
+.env.*
+*.key
+*.pem
+# Logs
+*.log
+# Local Kafka configuration and diagnostics
+server.properties
+server_verified.properties
+kafka_run.sh
+kafka_configure.sh
+kafka_launch.sh
